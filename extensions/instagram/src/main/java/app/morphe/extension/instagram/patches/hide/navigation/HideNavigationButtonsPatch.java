@@ -26,6 +26,7 @@ public class HideNavigationButtonsPatch {
     private static final boolean HIDE_SEARCH;
     private static final boolean HIDE_CREATE;
     private static final boolean HIDE_PROFILE;
+    private static final boolean KEEP_PROFILE;
 
     static {
         HIDE_FEED = Pref.hideNavigationFeed() && SettingsStatus.hideNavigationButtons;
@@ -34,6 +35,7 @@ public class HideNavigationButtonsPatch {
         HIDE_SEARCH = Pref.hideNavigationSearch() && SettingsStatus.hideNavigationButtons;
         HIDE_CREATE = Pref.hideNavigationCreate() && SettingsStatus.hideNavigationButtons;
         HIDE_PROFILE = Pref.hideNavigationProfile() && SettingsStatus.hideNavigationButtons;
+        KEEP_PROFILE = HIDE_FEED && HIDE_REELS && HIDE_DIRECT && HIDE_SEARCH && HIDE_CREATE && HIDE_PROFILE;
     }
 
     /**
@@ -60,8 +62,9 @@ public class HideNavigationButtonsPatch {
                     name.equals("fragment_direct_tab") && HIDE_DIRECT ||
                     name.equals("fragment_search") && HIDE_SEARCH ||
                     name.equals("fragment_share") && HIDE_CREATE ||
-                    name.equals("fragment_profile") && HIDE_PROFILE
+                    name.equals("fragment_profile") && HIDE_PROFILE && !KEEP_PROFILE
             ) {
+                if (navigationButtonsList.size() <= 1) break;
                 iterator.remove();
             }
         }
