@@ -18,6 +18,8 @@ import app.morphe.extension.instagram.utils.SharedPref;
 import app.morphe.extension.instagram.settings.preference.widgets.SwitchPref;
 import app.morphe.extension.instagram.settings.preference.widgets.ListPref;
 import app.morphe.extension.instagram.settings.preference.widgets.ButtonPref;
+import app.morphe.extension.instagram.settings.Settings;
+import app.morphe.extension.instagram.constants.Strings;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.shared.Utils;
@@ -63,23 +65,54 @@ public class Helper {
     }
 
 
-    public void setValue(Preference preference, Object newValue) {
+    public boolean setValue(Preference preference, Object newValue) {
         String key = preference.getKey();
         try {
             if (newValue != null) {
                 String newValClass = newValue.getClass().getSimpleName();
 
                 if (newValClass.equals("Boolean")) {
-                    SharedPref.setBooleanPerf(key, (Boolean) newValue);
+                    boolean newBooleanValue = (Boolean) newValue;
+                    if (hidesAllNavigationButtons(key, newBooleanValue)) {
+                        Utils.showToastShort(Strings.HIDE_NAVIGATION_KEEP_ONE);
+                        return false;
+                    }
+                    SharedPref.setBooleanPerf(key, newBooleanValue);
                 } else if (newValClass.equals("String")) {
                     SharedPref.setStringPref(key, (String) newValue);
                 }
             }
+            return true;
 
         } catch (Exception ex) {
             Utils.showToastShort(ex.toString());
             Logger.printException(() -> "Failed setting pref: ", ex);
         }
+        return false;
+    }
+
+    private boolean hidesAllNavigationButtons(String changedKey, boolean newValue) {
+        if (!newValue || !isNavigationButtonSetting(changedKey)) return false;
+
+        return isNavigationButtonHidden(Settings.HIDE_NAVIGATION_FEED, changedKey, newValue)
+                && isNavigationButtonHidden(Settings.HIDE_NAVIGATION_REELS, changedKey, newValue)
+                && isNavigationButtonHidden(Settings.HIDE_NAVIGATION_DIRECT, changedKey, newValue)
+                && isNavigationButtonHidden(Settings.HIDE_NAVIGATION_SEARCH, changedKey, newValue)
+                && isNavigationButtonHidden(Settings.HIDE_NAVIGATION_CREATE, changedKey, newValue)
+                && isNavigationButtonHidden(Settings.HIDE_NAVIGATION_PROFILE, changedKey, newValue);
+    }
+
+    private boolean isNavigationButtonHidden(BooleanSetting setting, String changedKey, boolean newValue) {
+        return setting.key.equals(changedKey) ? newValue : SharedPref.getBooleanPerf(setting);
+    }
+
+    private boolean isNavigationButtonSetting(String key) {
+        return Settings.HIDE_NAVIGATION_FEED.key.equals(key)
+                || Settings.HIDE_NAVIGATION_REELS.key.equals(key)
+                || Settings.HIDE_NAVIGATION_DIRECT.key.equals(key)
+                || Settings.HIDE_NAVIGATION_SEARCH.key.equals(key)
+                || Settings.HIDE_NAVIGATION_CREATE.key.equals(key)
+                || Settings.HIDE_NAVIGATION_PROFILE.key.equals(key);
     }
 
 }
